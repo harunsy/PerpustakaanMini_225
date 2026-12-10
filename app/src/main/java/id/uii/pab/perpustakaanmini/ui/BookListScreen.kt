@@ -18,31 +18,83 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import id.uii.pab.perpustakaanmini.data.dummyBooks
 import id.uii.pab.perpustakaanmini.model.Book
+import id.uii.pab.perpustakaanmini.ui.theme.AppTheme
 
-/**
- * Layar daftar book.
- *
- * @param books daftar book yang ditampilkan
- * @param isLoading true selama data sedang dimuat
- * @param onBookClick dipanggil dengan id book saat sebuah baris ditekan
- */
 @Composable
 fun BookListScreen(
     books: List<Book>,
     isLoading: Boolean,
     onBookClick: (Int) -> Unit
 ) {
-    // TODO T1: Buat Column (fillMaxSize, padding 16.dp) berisi:
-    //  - Text("Daftar Buku") dengan gaya MaterialTheme.typography.headlineSmall
-    //  - LazyColumn yang menampilkan setiap book:
-    //      * judul buku (fontWeight = FontWeight.Bold)
-    //      * penulis di bawahnya: book.author, gaya bodySmall
-    //      * baris dapat ditekan: Modifier.clickable { onBookClick(book.id) }
-    //      * HorizontalDivider() di bawah setiap baris
-    // TODO T2: Jika isLoading bernilai true, tampilkan CircularProgressIndicator()
-    //  di tengah layar sebagai pengganti LazyColumn.
-    //  Gunakan Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center).
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+        Text(
+            text = "Daftar Buku",
+            style = MaterialTheme.typography.headlineSmall
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        if (isLoading) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize()
+            ) {
+                items(books) { book ->
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onBookClick(book.id) }
+                            .padding(vertical = 8.dp)
+                    ) {
+                        Text(
+                            text = book.title,
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Text(
+                            text = book.author,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                    HorizontalDivider()
+                }
+            }
+        }
+    }
 }
 
+@Preview(showBackground = true)
+@Composable
+fun BookListScreenPreview() {
+    AppTheme {
+        BookListScreen(
+            books = dummyBooks,
+            isLoading = false,
+            onBookClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun BookListLoadingPreview() {
+    AppTheme {
+        BookListScreen(
+            books = emptyList(),
+            isLoading = true,
+            onBookClick = {}
+        )
+    }
+}
